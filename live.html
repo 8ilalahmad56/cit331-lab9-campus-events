@@ -36,6 +36,10 @@ const catEl = document.querySelector("#cat");
 async function load() {
   statusEl.textContent = "Loading...";
   listEl.textContent = "";
+  if (window.location.protocol === "file:") {
+    statusEl.textContent = "The events API requires Apache. Open this page through http://localhost instead of opening the file directly.";
+    return;
+  }
   try {
     const url = "api/events.php?when=upcoming" + (catEl.value ? "&category=" + encodeURIComponent(catEl.value) : "");
     const res = await fetch(url);
@@ -58,7 +62,10 @@ async function load() {
       listEl.append(card);
     });
   } catch (err) {
-    statusEl.textContent = "Could not load events. " + err.message;
+    statusEl.textContent = "Could not load events. " + err.message +
+      (err instanceof TypeError && err.message === "Failed to fetch"
+        ? " Check that Apache is running and open this page through http://localhost."
+        : "");
   }
 }
  
