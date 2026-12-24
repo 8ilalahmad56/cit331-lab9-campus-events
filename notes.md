@@ -53,14 +53,14 @@
 3. What does .htaccess in uploads protect against? ...
 4. Which PHP settings limit upload size? (Search upload_max_filesize in php.ini.) ...
 ## Task 7: attack table
-| # | What I did | What happened | Code that stopped it |
-| 1 | ... | ... | ... |
-| 2 | ... | ... | ... |
-| 3 | ... | ... | ... |
-| 4 | ... | ... | ... |
-| 5 | ... | ... | ... |
-| 6 | ... | ... | ... |
-| 7 | ... | ... | ... |
-| 8 | ... | ... | ... |
+| # | What I did | Expected result | Code that stopped it |
+| 1 | Add an event with title `<img src=x onerror=alert(1)>` | Title is displayed as text; no alert runs. | `e()` escapes the title when it is printed in `events.php`. |
+| 2 | Open `events.php?q=<script>alert(1)</script>` | Search value is displayed as text; no script runs. | `e($q)` escapes the search value in the search input in `events.php`. |
+| 3 | Open `delete.php` directly in the browser address bar | HTTP 405; no event is changed. | `delete.php` allows only POST requests and exits for other methods. |
+| 4 | POST `id=abc` to `delete.php` | Redirects to the events page with “That event does not exist.”; no event is changed. | `FILTER_VALIDATE_INT` rejects the ID, and the missing-event path redirects without saving. |
+| 5 | Upload a 2 MB image | Upload is rejected with a size message; nothing is saved. | `add.php` rejects files larger than 1,000,000 bytes before saving. |
+| 6 | Upload a text file renamed to `.png` | Upload is rejected with an image message; nothing is saved. | `finfo` checks the real MIME type and `getimagesize()` verifies it is an image. |
+| 7 | Open `data/events.json` and `uploads/` in the browser | JSON access is denied (403); upload directory listing is disabled. | `data/.htaccess` denies access; `uploads/.htaccess` disables directory listings and blocks PHP files. |
+| 8 | Open `api/events.php?id=1%20OR%201=1` | HTTP 404 JSON error; the ID is rejected and no event is returned. | `api/events.php` validates the ID with `FILTER_VALIDATE_INT` before looking up an event. |
  
 Something I would still improve (hint: CSRF tokens for forms, login for the admin pages, a real database): ...
